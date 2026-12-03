@@ -18,9 +18,9 @@ const SubscriptionBanner = () => {
 
   const [minimized, setMinimized] = useState(() => {
     try {
-      return localStorage.getItem(MINIMIZED_KEY) === 'true';
+      return localStorage.getItem(MINIMIZED_KEY) !== 'false';
     } catch {
-      return false;
+      return true;
     }
   });
 
