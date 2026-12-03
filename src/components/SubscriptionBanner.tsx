@@ -53,12 +53,12 @@ const SubscriptionBanner = () => {
     return (
       <button
         onClick={() => setMinimizedPersisted(false)}
-        className="flex w-full items-center justify-between border border-line bg-white px-3 py-1.5 font-pixel text-pixel text-ink transition-colors hover:border-ink"
+        className="flex min-h-11 w-full items-center justify-between gap-3 border border-line bg-white px-3 py-1.5 font-pixel text-pixel text-ink transition-colors hover:border-ink sm:min-h-0"
       >
         <span>
           trial · {daysLeftInTrial} {daysLeftInTrial === 1 ? 'day' : 'days'} left
         </span>
-        <ChevronDown className="h-3 w-3 opacity-60" />
+        <ChevronDown className="h-3 w-3 shrink-0 opacity-60" />
       </button>
     );
   }
@@ -67,11 +67,11 @@ const SubscriptionBanner = () => {
     // DESIGN-v2: the plan is the machine's business, so a square strip with an ink edge; when it
     // matters now (trial nearly over, or paused) it takes the spot field, the one action that counts
     <div
-      className={`flex items-center justify-between gap-4 border border-ink px-4 py-3 ${
+      className={`flex flex-col items-stretch justify-between gap-3 border border-ink px-4 py-3 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4 ${
         urgent ? 'bg-spot text-spot-on' : 'bg-white text-ink'
       }`}
     >
-      <div className="flex min-w-0 items-center gap-3.5">
+      <div className="flex min-w-0 flex-col items-start gap-2 sm:basis-[360px] sm:flex-1 sm:flex-row sm:items-center sm:gap-3.5">
         <span className="flex-none bg-ink px-1.5 pb-[3px] pt-1 font-pixel text-pixel leading-none text-white">
           {isPaused ? 'trial ended' : `trial · ${daysLeftInTrial} ${daysLeftInTrial === 1 ? 'day' : 'days'} left`}
         </span>
@@ -79,7 +79,7 @@ const SubscriptionBanner = () => {
           {isPaused ? (
             <>
               <h3 className="text-[15px] font-medium">Your stash is read-only</h3>
-              <p className={`truncate text-[14px] ${urgent ? 'opacity-80' : 'text-muted-foreground'}`}>
+              <p className={`text-[14px] ${urgent ? 'opacity-80' : 'text-muted-foreground'}`}>
                 Add a payment method to keep saving and asking.
               </p>
             </>
@@ -90,7 +90,7 @@ const SubscriptionBanner = () => {
                   ? `Your trial ends ${trialEndDate ? `on ${trialEndDate}` : 'soon'}`
                   : `${daysLeftInTrial} days left in your free trial`}
               </h3>
-              <p className={`truncate text-[14px] ${urgent ? 'opacity-80' : 'text-muted-foreground'}`}>
+              <p className={`text-[14px] ${urgent ? 'opacity-80' : 'text-muted-foreground'}`}>
                 Keep everything for $4.99 a month. Cancel anytime.
               </p>
             </>
@@ -98,7 +98,7 @@ const SubscriptionBanner = () => {
         </div>
       </div>
       <div className="flex flex-none items-center gap-1.5">
-        <Button onClick={openCustomerPortal} size="sm" className="h-9 bg-ink px-4 text-[14px] text-white hover:bg-ink-soft">
+        <Button onClick={openCustomerPortal} size="sm" className="h-11 flex-1 bg-ink px-4 text-[14px] text-white hover:bg-ink-soft sm:h-9 sm:flex-none">
           {isPaused ? 'Add payment method' : 'Get Premium'}
         </Button>
         {!isPaused && (
@@ -106,7 +106,7 @@ const SubscriptionBanner = () => {
             onClick={() => setMinimizedPersisted(true)}
             title="Minimize"
             aria-label="Minimize"
-            className="grid h-9 w-9 place-items-center hover:bg-ink hover:text-white"
+            className="grid h-11 w-11 shrink-0 place-items-center hover:bg-ink hover:text-white sm:h-9 sm:w-9"
           >
             <ChevronUp className="h-4 w-4" />
           </button>
