@@ -155,6 +155,62 @@ describe("UnifiedInputPanel", () => {
     expect(screen.queryByText("type / for commands")).not.toBeInTheDocument();
   });
 
+  it("lights the input when a file enters anywhere and keeps it lit across child boundaries", async () => {
+    renderPanel();
+    const dataTransfer = { types: ['Files'], files: [] };
+    fireEvent.dragEnter(document.body, { dataTransfer });
+    expect(screen.getByText('Drop here')).toBeInTheDocument();
+    expect(screen.getByTestId('input-panel-shell').className).toContain('var(--spot-rgb)');
+    fireEvent.dragEnter(screen.getByRole('textbox'), { dataTransfer });
+    fireEvent.dragLeave(document.body, { dataTransfer });
+    expect(screen.getByText('Drop here')).toBeInTheDocument();
+    fireEvent.dragLeave(screen.getByRole('textbox'), { dataTransfer });
+    await waitFor(() => expect(screen.queryByText('Drop here')).not.toBeInTheDocument());
+  });
+
+  it("prevents an outside drop from navigating away without adding content", async () => {
+    const onAddContent = renderPanel();
+    const dataTransfer = { types: ['Files'], files: [new File(['x'], 'note.txt')] };
+    fireEvent.dragEnter(document.body, { dataTransfer });
+    expect(fireEvent.drop(document.body, { dataTransfer })).toBe(false);
+    expect(analyzeDroppedFileMock).not.toHaveBeenCalled();
+    expect(onAddContent).not.toHaveBeenCalled();
+    await waitFor(() => expect(screen.queryByText('Drop here')).not.toBeInTheDocument());
+  });
+
+  it("keeps in-page text dragging native", () => {
+    renderPanel();
+    const dataTransfer = { types: ['text/plain'], files: [] };
+    fireEvent.dragStart(screen.getByRole('textbox'), { dataTransfer });
+    fireEvent.dragEnter(document.body, { dataTransfer });
+    expect(screen.queryByText('Drop here')).not.toBeInTheDocument();
+    expect(fireEvent.drop(document.body, { dataTransfer })).toBe(true);
+    fireEvent.dragEnd(document.body);
+  });
+
+  it("clears the target when a drag is cancelled", async () => {
+    renderPanel();
+    fireEvent.dragEnter(document.body, { dataTransfer: { types: ['text/uri-list'] } });
+    expect(screen.getByText('Drop here')).toBeInTheDocument();
+    fireEvent.dragEnd(document.body);
+    await waitFor(() => expect(screen.queryByText('Drop here')).not.toBeInTheDocument());
+  });
+
+  it("turns a dropped browser link into a chip and saves its URL once", async () => {
+    invokeMock.mockResolvedValue({ data: { success: true, title: 'Example' }, error: null });
+    const onAddContent = renderPanel();
+    fireEvent.drop(screen.getByRole('textbox'), {
+      dataTransfer: {
+        types: ['text/uri-list', 'text/plain'], files: [],
+        getData: (type: string) => type === 'text/uri-list' ? '# link\r\nhttps://example.com/read' : 'Example article',
+      },
+    });
+    await waitFor(() => expect(screen.getByRole('textbox')).toHaveValue('https://example.com/read'));
+    fireEvent.click(screen.getByRole('button', { name: 'Add to Stash' }));
+    await waitFor(() => expect(onAddContent).toHaveBeenCalledTimes(1));
+    expect(onAddContent).toHaveBeenCalledWith('link', expect.objectContaining({ url: 'https://example.com/read' }));
+  });
+
   it("stores the note as content (annotation) and stamps flavor — the chip's preview metadata never travels", async () => {
     invokeMock.mockResolvedValue({
       data: { success: true, title: "Example", description: "OG description" },

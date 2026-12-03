@@ -8,6 +8,28 @@ first, visuals second, with pointers to specs and source.
 
 ---
 
+## 2026-12-03 · First-save examples, app guides and a visible drop target (web)
+
+- **Contract:** only an empty, unfiltered personal library shows first-save guidance. Searches,
+  tag/type filters and public libraries retain their own empty states. The six example cards
+  are illustrations, not saved items or actions; they make no capture requests.
+- **Capture:** an external file, link or text drag anywhere on the page activates the composer
+  and shows “Drop here” over an edge-to-edge green overlay on the actual input, without a
+  dashed border. Moving between child elements keeps the target
+  visible; leaving, cancelling, dropping or losing window focus clears it. In-page editor drags
+  stay native. A drop outside the input does not add content or navigate away.
+- **Drop payload:** files use the existing validation/analysis path. Browser links use
+  `text/uri-list` (excluding comment lines), falling back to plain text, and enter the same
+  editor/chip path as pasted text. The drop is handled once, before the rich editor.
+  The existing Add to Stash action still submits; no capture API or data-model change.
+- **Visuals:** removed the first-save crop marks, added small example cards and illustrated
+  cards linking to `/connect`, `/extension` and `/iphone`. The iPhone card says “Coming soon”.
+  Setup cards stack on narrow screens and use existing design tokens and local imagery.
+- **Scope:** web only; no iOS, extension or backend changes needed. Source:
+  `FirstSaveGuide.tsx`, `ContentGrid.tsx`, `UnifiedInputPanel.tsx`, `useCaptureDrag.ts`.
+
+---
+
 ## 2026-10-12 · Account deletion keeps its Apple revocation material; Ask stops offering actions it cannot take
 
 Two App Store review follow-ups (`docs/agent-coordination.md`, AS-APPLE-REVOCATION and AS-ASK).

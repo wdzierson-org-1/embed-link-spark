@@ -36,6 +36,29 @@ const baseProps = {
   tagFilters: [] as string[],
 };
 
+describe('ContentGrid first-save guide', () => {
+  it('shows examples and setup guides for an empty personal library', () => {
+    render(<ContentGrid {...baseProps} items={[]} />);
+    expect(screen.getByRole('heading', { name: 'Save your first thing.' })).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: 'Things you can save' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /MCP/ })).toHaveAttribute('href', '/connect');
+    expect(screen.getByRole('link', { name: /Chrome extension/ })).toHaveAttribute('href', '/extension');
+    expect(screen.getByRole('link', { name: /iPhone app/ })).toHaveAttribute('href', '/iphone');
+    expect(screen.getByText('Coming soon')).toBeInTheDocument();
+  });
+
+  it.each([
+    { items, tagFilters: ['missing-tag'] },
+    { items, typeFilter: 'media' as const },
+    { items: [], isPublicView: true },
+    { items: [], searchQuery: 'missing' },
+  ])('does not advertise a first save in filtered or public views: %j', (props) => {
+    render(<ContentGrid {...baseProps} {...props} />);
+    expect(screen.queryByRole('heading', { name: 'Save your first thing.' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: /MCP/ })).not.toBeInTheDocument();
+  });
+});
+
 describe('ContentGrid rank precedence', () => {
   beforeEach(() => vi.clearAllMocks());
 

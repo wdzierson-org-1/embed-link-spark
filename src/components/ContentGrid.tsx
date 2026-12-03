@@ -3,6 +3,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import ContentItem from './ContentItem';
 import LibraryLayout from '@/components/LibraryLayout';
 import ContentItemSkeleton from './ContentItemSkeleton';
+import FirstSaveGuide from './FirstSaveGuide';
 import { CropMarks } from '@/components/machine/Machine';
 import { supabase } from '@/integrations/supabase/client';
 import { useAuth } from '@/hooks/useAuth';
@@ -266,18 +267,20 @@ const ContentGrid = ({
     visibleRealItems = orderDueFirst(visibleRealItems, now);
   }
 
-  // Empty state: no real items and no search active
-  // Empty states are small stages (DESIGN-v2): the dot grid in crop marks, and an invitation
+  // First-save guidance belongs only to an empty, unfiltered personal library.
+  if (items.length === 0 && !isPublicView && !searchQuery.trim() && !focusActive && !tagFilters?.length && typeFilter === 'all') {
+    return <FirstSaveGuide />;
+  }
+
   if (visibleRealItems.length === 0 && optimisticItems.length === 0 && !searchQuery.trim() && !focusActive) {
     return (
       <div className="v2-dots relative z-10 mx-2.5 my-6 px-6 py-16 text-center">
         <CropMarks />
         <h2 className="mx-auto max-w-[16em] text-[clamp(28px,3vw,40px)] font-medium leading-[1.02] tracking-[-0.04em] text-ink">
-          Save your first thing.
+          {isPublicView ? 'No shared saves yet.' : 'No saves in this view.'}
         </h2>
         <p className="mx-auto mt-4 max-w-[30em] bg-paper/80 text-[17px] leading-[1.45] text-muted-foreground">
-          Paste a link, drop in a screenshot or a PDF, or type a note up there. Stash reads it and gathers
-          the background, so you can find it again by what it's about.
+          {isPublicView ? 'Shared saves will appear here.' : 'Clear your filters to see everything again.'}
         </p>
       </div>
     );

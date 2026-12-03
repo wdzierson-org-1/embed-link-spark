@@ -7,6 +7,7 @@ import CaptureEditor, { type CaptureEditorHandle } from '@/components/capture/Ca
 import { useToast } from '@/hooks/use-toast';
 import { useSubscription } from '@/hooks/useSubscription';
 import { useCaptureLocation } from '@/hooks/useCaptureLocation';
+import { useCaptureDrag } from '@/hooks/useCaptureDrag';
 import { supabase } from '@/integrations/supabase/client';
 import { getYouTubeVideoId } from '@/utils/youtube';
 import { useAuth } from '@/hooks/useAuth';
@@ -65,7 +66,7 @@ const UnifiedInputPanel = ({
   const [editorIsEmpty, setEditorIsEmpty] = useState(true);
   const [isEditorFocused, setIsEditorFocused] = useState(false);
   const [inputItems, setInputItems] = useState<InputItem[]>([]);
-  const [isDragOver, setIsDragOver] = useState(false);
+  const { isDragging, internalDrag } = useCaptureDrag();
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isPanelBuilding, setIsPanelBuilding] = useState(false);
   const [isPublic, setIsPublic] = useState(false);
@@ -633,16 +634,6 @@ const UnifiedInputPanel = ({
     return () => window.removeEventListener('paste', onWindowPaste);
   });
 
-  const handleDragOver = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(true);
-  }, []);
-
-  const handleDragLeave = useCallback((e: React.DragEvent) => {
-    e.preventDefault();
-    setIsDragOver(false);
-  }, []);
-
   const addFileItem = useCallback((file: File) => {
     const validation = validateFileSize(file);
     if (!validation.valid) {
@@ -684,10 +675,22 @@ const UnifiedInputPanel = ({
   }, [toast, user?.id, applyChipUpdate]);
 
   const handleDrop = useCallback((e: React.DragEvent) => {
+    if (internalDrag.current) return;
+    const files = Array.from(e.dataTransfer.files);
+    // Browsers supply a URI list (possibly with comment lines) when dragging a link.
+    const text = files.length ? '' : (
+      e.dataTransfer.getData('text/uri-list').split(/\r?\n/)
+        .filter(line => line.trim() && !line.startsWith('#')).join('\n') ||
+      e.dataTransfer.getData('text/plain')
+    ).trim();
+    if (!files.length && !text) return;
     e.preventDefault();
-    setIsDragOver(false);
-    Array.from(e.dataTransfer.files).forEach(addFileItem);
-  }, [addFileItem]);
+    // Handle before the rich editor so the same drop cannot be inserted twice.
+    e.stopPropagation();
+    files.forEach(addFileItem);
+    if (text) captureEditorRef.current?.insertText(text);
+    captureEditorRef.current?.focus();
+  }, [addFileItem, internalDrag]);
 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     Array.from(e.target.files || []).forEach(addFileItem);
@@ -862,7 +865,7 @@ const UnifiedInputPanel = ({
   const hasAnyContent = !editorIsEmpty || inputItems.length > 0;
   const canSubmit = hasAnyContent && !isSubmitting;
   const sendIsHot = hasSatisfactoryTextLength || inputItems.length > 0 || (!editorIsEmpty && inputText.trim().length === 0);
-  const isPanelActive = isEditorFocused || hasAnyContent;
+  const isPanelActive = isEditorFocused || hasAnyContent || isDragging;
 
   return (
     <div className="w-full relative">
@@ -874,7 +877,7 @@ const UnifiedInputPanel = ({
           <motion.div
             data-testid="input-panel-shell"
             className={`relative rounded-object bg-white transition-shadow duration-300 ease-v2 ${
-              hasAnyContent
+              hasAnyContent || isDragging
                 ? 'shadow-[0_0_0_1px_var(--ink),0_0_0_6px_rgb(var(--spot-rgb)),0_22px_44px_-22px_rgba(20,22,18,0.45)]'
                 : isPanelActive
                   ? 'shadow-[0_0_0_1px_var(--ink),0_0_0_6px_rgb(var(--spot-rgb)/0.7),0_22px_44px_-22px_rgba(20,22,18,0.45)]'
@@ -889,10 +892,9 @@ const UnifiedInputPanel = ({
           >
             <div
               data-testid="capture-dropzone"
+              data-capture-dropzone
               className="relative space-y-3 p-4 pb-3"
-              onDragOver={handleDragOver}
-              onDragLeave={handleDragLeave}
-              onDrop={handleDrop}
+              onDropCapture={handleDrop}
             >
               <motion.div
                 layout
@@ -911,21 +913,6 @@ const UnifiedInputPanel = ({
                   onImageFilesPasted={handleImageFilesPasted}
                 />
               </motion.div>
-
-              {/* Drag-over veil: the spot field, a dashed ink edge, the machine saying what to do */}
-              <AnimatePresence>
-                {isDragOver && (
-                  <motion.div
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
-                    transition={{ duration: 0.12 }}
-                    className="pointer-events-none absolute inset-1.5 z-10 grid place-items-center border-[1.5px] border-dashed border-ink bg-spot/30"
-                  >
-                    <span className="bg-ink px-2 pb-[5px] pt-1.5 font-pixel text-pixel leading-none text-white">drop to save</span>
-                  </motion.div>
-                )}
-              </AnimatePresence>
 
               {/* Input chips */}
               <AnimatePresence initial={false}>
@@ -1043,6 +1030,20 @@ const UnifiedInputPanel = ({
                 </div>
               </div>
             </div>
+            {/* Cover the whole input, outside its content spacing. */}
+            <AnimatePresence>
+              {isDragging && (
+                <motion.div
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0 }}
+                  transition={{ duration: 0.12 }}
+                  className="pointer-events-none absolute inset-0 z-10 grid place-items-center rounded-object bg-spot/30"
+                >
+                  <span role="status" className="bg-ink px-3 py-2 font-pixel text-pixel leading-none text-white">Drop here</span>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </motion.div>
         </div>
       </div>

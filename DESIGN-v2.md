@@ -533,7 +533,7 @@ once, and the shared beat never strands one mid-effect.
 | A link with no picture | | `preview limited, saved anyway` (only once Stash has finished looking) |
 | A LinkedIn profile with no picture | | `profile preview unavailable` (local silhouette, once Stash has finished looking) |
 | Composer chips | `| fetching more details…`, `| reading the link…`, `| analyzing…`, `| uploading…`, `| uploading · 45%` | `posted from Brooklyn, New York`, `finding your location…` |
-| The composer | | `type / for commands` (only while it's focused); the drop veil says `drop to save` |
+| The composer | | `type / for commands` (only while it's focused); the drop veil says `Drop here` |
 | Ask | `| searching your stash…` (before the first word), `| writing the answer…` (streaming) | `✓ searched your stash · 3 saves`, `answers from your 59 saves`, `also from`, `⌖ show 3 sources` / `showing` |
 | The item panel | `| saving…`, `| loading the editor…`, `| summarizing…`, `| transcribing… part 2 of 4` | `✓ saved 9:41 pm`, `changes save automatically`, `type / for formatting`, `download original`; the address strip's `copy address` / `copied`, `edit address` / `save address`, `enter saves · esc cancels`, `✕ that doesn't look like a web address`; a failed summary: `couldn't summarize this. try again` or `nothing captured to summarize yet` (error tone); an edited summary: `saving the summary…`, `couldn't save the summary. try again`; the address strip's `cancel`; the share cell `share` / `shared · anyone with the link` and its window `✓ link copied · anyone with it can view`, `anyone with the link can view`, `not on your feed · read only`, `copy link`, `✕ couldn't update the link. try again`; the stages' `full size` / `exit full size`, `minimize`, the reader's `page 3 of 12`, `couldn't open this pdf here. open or download it below`; the notes rule's `+ note at 1:42` |
 | The shared page (§12.15) | `opening the save…` | `from @will’s stash`; a dead link: "This link no longer works." |
@@ -686,7 +686,11 @@ decrypts → description → the picture lands (mosaic, then 26 → 18 → 12 an
 - **Chips:** small objects (white, 2 px, line edge): a 40 px thumbnail or icon tile, the title in
   Montreal 14/500, the description in 13 muted, facts in Departure Mono, status lines with the
   cursor, a 24 px square remove; large uploads draw a 3 px ink progress bar along the bottom.
-- **Drop veil:** the spot at 30% with a dashed 1.5 px ink edge and a black tag, `drop to save`.
+- **Drop veil:** an external drag anywhere on the page activates the composer ring and shows
+  the spot at 30% edge to edge across the entire input, with no dashed border and a black tag,
+  `Drop here`.
+  Only that input accepts the drop; leaving or ending the drag clears the cue. In-page editor
+  drags stay native. (2026-12-03)
 - **Slash menu:** a window with a 22 px bar (`commands`, `↑↓ ⏎`), rows with 32 px square icon
   tiles; the selected row inverts to ink. **Formatting bubble:** a square ink-edged strip; active
   marks invert to ink.
@@ -875,8 +879,12 @@ ink on hover.
 ### 12.10 Dialogs, menus, toasts, empty and loading
 
 - Dialogs, menus, tooltips and toasts follow §6 everywhere in the app.
-- **Empty library:** a dotted stage with crop marks: "Save your first thing." and what happens
-  next. **No results:** `0 saves match “x”`, "Nothing matches that." and a hint.
+- **Empty personal library:** “Save your first thing.”, a short input hint and six compact
+  example cards (local thumbnails or type icons). No crop marks: this area is not a drop target.
+  Below, three illustrated cards link to the MCP, Chrome extension and iPhone guides; iPhone is
+  labelled “Coming soon”. Examples are clearly labelled and do not act as saves. Setup cards
+  stack on narrow screens. Only an unfiltered personal library shows this guide. (2026-12-03)
+  **No results:** `0 saves match “x”`, "Nothing matches that." and a hint.
 - **Loading** (`LoadingInterstitial`): the library's paper, the symbol, and one terminal line in
   the code voice (15 px; 17 from `sm`), a `>` prompt and the decrypt cycle (§8), ending on the
   block cursor. Will, 2026-10-07: "a decrypting code animation where the letters scramble to reveal
