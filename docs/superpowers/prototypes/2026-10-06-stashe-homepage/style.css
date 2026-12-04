@@ -1081,6 +1081,11 @@ code.inline { font: 11px/1 var(--pixel); background: var(--white); padding: 4px 
   .nav-mid { display: none; }
   .enrich-stage { height: auto; padding: 24px 16px 28px; }
   .composer { position: relative; left: auto; top: auto; transform: none; width: 100%; }
+  /* The mobile composer is in normal flow; focusing must not reapply desktop centering. */
+  .composer.is-live { transform: none; }
+  /* Let guidance wrap above the field. Overlap outgoing/incoming lines in one grid cell. */
+  .try-lines { position: relative; left: auto; top: auto; width: 100%; height: auto; transform: none; display: grid; }
+  .try-line { position: relative; left: auto; right: auto; bottom: auto; grid-area: 1 / 1; align-self: end; margin-bottom: 16px; }
   .scard { position: relative; top: auto; left: auto; margin: 26px auto 0; width: min(320px, 100%); }
   .leaders { display: none; }
   .nodes { position: relative; inset: auto; margin: 20px auto 0; width: min(420px, 100%); display: grid; gap: 10px; }
